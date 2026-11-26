@@ -126,6 +126,12 @@ test('errorsConf — adds JSON, XML and plain text MIME types', () => {
   assert.ok(out.includes('AddType text/plain       .txt'))
 })
 
+test('errorsConf — excludes error pages from ProxyPass so proxy vhosts can serve them', () => {
+  const out = errorsConf('/var/www/vhost-errors', [502])
+  assert.ok(out.includes('ProxyPass /vhost-errors !'))
+  assert.ok(out.includes('<IfModule proxy_module>'))
+})
+
 test('errorsConf — sets X-Powered-By header', () => {
   const out = errorsConf('/var/www/vhost-errors', [404])
   assert.ok(out.includes('Header always set X-Powered-By "avelor/vhost"'))

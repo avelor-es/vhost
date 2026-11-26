@@ -30,8 +30,10 @@ test('ERROR_CODES does not contain success codes', () => {
 
 // ── HTML ──────────────────────────────────────────────────────────────────────
 
-test('html pages — all include @avelor/vhost branding', () => {
-  for (const page of pages.filter(p => p.file.endsWith('.html'))) {
+const isServerError = f => /^5\d\d\.html$/.test(f)
+
+test('html pages — 4xx and catchall include @avelor/vhost branding', () => {
+  for (const page of pages.filter(p => p.file.endsWith('.html') && !isServerError(p.file))) {
     assert.ok(page.content.includes('@avelor/vhost'), `${page.file} missing branding`)
   }
 })
@@ -40,6 +42,14 @@ test('html pages — all include the status code visibly', () => {
   for (const page of pages.filter(p => p.file.endsWith('.html') && p.file !== 'catchall.html')) {
     const code = page.file.replace('.html', '')
     assert.ok(page.content.includes(`>${code}<`), `${page.file} missing visible code`)
+  }
+})
+
+test('5xx html — no branding footer, shows hostname and retry', () => {
+  for (const page of pages.filter(p => isServerError(p.file))) {
+    assert.ok(!page.content.includes('@avelor/vhost'), `${page.file} should not have branding`)
+    assert.ok(page.content.includes('location.hostname'), `${page.file} missing hostname`)
+    assert.ok(page.content.includes('location.reload()'), `${page.file} missing retry`)
   }
 })
 

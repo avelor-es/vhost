@@ -119,6 +119,12 @@ Alias /vhost-errors ${errorsDir}
     Require all granted
 </Directory>
 
+# Proxy vhosts inherit this: without it, "ProxyPass /" forwards the error page
+# request to the (possibly dead) backend and Apache falls back to its default page
+<IfModule proxy_module>
+    ProxyPass /vhost-errors !
+</IfModule>
+
 ${docs}
 `
 }
