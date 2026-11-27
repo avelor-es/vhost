@@ -9,6 +9,21 @@ export const ERRORS_DIR      = '/var/www/vhost-errors'
 
 export const SNAKEOIL_CERT = '/etc/ssl/certs/ssl-cert-snakeoil.pem'
 export const SNAKEOIL_KEY  = '/etc/ssl/private/ssl-cert-snakeoil.key'
+export const LETSENCRYPT_DIR = '/etc/letsencrypt'
+
+// An existing certbot certificate for the domain. Regenerated configs must keep
+// serving it, or HTTPS falls through to the catch-all's snakeoil cert.
+// ponytail: assumes cert name == domain; certs named "<domain>-0001" need ssl: in sites.yml
+export function letsencryptSsl(domain, dir = LETSENCRYPT_DIR) {
+  const live = `${dir}/live/${domain}`
+  if (!existsSync(`${live}/fullchain.pem`)) return null
+  const options = `${dir}/options-ssl-apache.conf`
+  return {
+    cert: `${live}/fullchain.pem`,
+    key:  `${live}/privkey.pem`,
+    ...(existsSync(options) && { include: options }),
+  }
+}
 
 export function checkModules(names, dir = '/etc/apache2/mods-enabled') {
   if (!existsSync(dir)) return

@@ -1,6 +1,6 @@
 {
   "name": "@avelor/vhost",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Apache virtual host manager. Declarative sites, catch-all protection, and built-in error pages.",
   "keywords": [
     "apache",

@@ -48,6 +48,13 @@ test('staticVhost — manual SSL block when ssl is provided', () => {
   assert.ok(!out.includes('# SSL managed by Certbot'))
 })
 
+test('proxyVhost — certbot options are included when provided', () => {
+  const ssl = { cert: '/c.pem', key: '/k.pem', include: '/etc/letsencrypt/options-ssl-apache.conf' }
+  const out = proxyVhost('example.com', { aliases: [], port: 3000, ssl })
+  assert.ok(out.includes('SSLCertificateFile /c.pem'))
+  assert.ok(out.includes('Include /etc/letsencrypt/options-ssl-apache.conf'))
+})
+
 test('staticVhost — log paths use domain name', () => {
   const out = staticVhost('my.domain.com', { aliases: [], root: '/var/www', ssl: null })
   assert.ok(out.includes('my.domain.com-error.log'))

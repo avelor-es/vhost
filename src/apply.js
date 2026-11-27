@@ -5,7 +5,7 @@ import { staticVhost, proxyVhost, catchallVhost, errorsConf, securityConf } from
 import { generateErrorPages, ERROR_CODES }                    from './error-pages.js'
 import {
   a2ensite, a2enconf, configtest, reload,
-  checkModules, checkSnakeoil,
+  checkModules, checkSnakeoil, letsencryptSsl,
   enabledSites, confEnabled,
   SITES_AVAILABLE, CONF_AVAILABLE, ERRORS_DIR,
 } from './apache.js'
@@ -101,8 +101,10 @@ export function apply(args) {
   }
 
   // Site configs
-  for (const [domain, cfg] of Object.entries(sites)) {
-    const detail = cfg.mode === 'proxy' ? `:${cfg.port}` : cfg.root
+  for (const [domain, siteCfg] of Object.entries(sites)) {
+    const cfg    = { ...siteCfg, ssl: siteCfg.ssl ?? letsencryptSsl(domain) }
+    const detail = (cfg.mode === 'proxy' ? `:${cfg.port}` : cfg.root) +
+                   (cfg.ssl ? '' : '   no certificate, run certbot')
     step(domain, () => {
       const content = cfg.mode === 'proxy'
         ? proxyVhost(domain, cfg)

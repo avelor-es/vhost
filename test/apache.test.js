@@ -3,8 +3,9 @@ import assert                               from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'fs'
 import { join }                             from 'path'
 import { tmpdir }                           from 'os'
-import { checkModules, checkSnakeoil,
+import { checkModules, checkSnakeoil, letsencryptSsl,
          SNAKEOIL_CERT, SNAKEOIL_KEY }      from '../src/apache.js'
+import { mkdirSync }                        from 'fs'
 
 function tmpDir() {
   return mkdtempSync(join(tmpdir(), 'vhost-apache-test-'))
@@ -92,4 +93,31 @@ test('checkSnakeoil — throws with apt install hint when certs are missing', ()
       return true
     }
   )
+})
+
+// ── letsencryptSsl ────────────────────────────────────────────────────────────
+
+test('letsencryptSsl — null when the domain has no certbot cert', () => {
+  const dir = tmpDir()
+  try {
+    assert.equal(letsencryptSsl('example.com', dir), null)
+  } finally {
+    rmSync(dir, { recursive: true })
+  }
+})
+
+test('letsencryptSsl — returns live cert paths and certbot options include', () => {
+  const dir = tmpDir()
+  try {
+    mkdirSync(join(dir, 'live', 'example.com'), { recursive: true })
+    writeFileSync(join(dir, 'live', 'example.com', 'fullchain.pem'), '')
+    writeFileSync(join(dir, 'options-ssl-apache.conf'), '')
+    assert.deepEqual(letsencryptSsl('example.com', dir), {
+      cert:    join(dir, 'live', 'example.com', 'fullchain.pem'),
+      key:     join(dir, 'live', 'example.com', 'privkey.pem'),
+      include: join(dir, 'options-ssl-apache.conf'),
+    })
+  } finally {
+    rmSync(dir, { recursive: true })
+  }
 })
